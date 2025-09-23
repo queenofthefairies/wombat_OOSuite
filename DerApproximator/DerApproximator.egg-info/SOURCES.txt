@@ -1,0 +1,8 @@
+COPYING.txt
+setup.cfg
+setup.py
+DerApproximator.egg-info/PKG-INFO
+DerApproximator.egg-info/SOURCES.txt
+DerApproximator.egg-info/dependency_links.txt
+DerApproximator.egg-info/requires.txt
+DerApproximator.egg-info/top_level.txt
