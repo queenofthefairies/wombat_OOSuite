@@ -1,7 +1,21 @@
 """
 finite-difference derivatives approximation
 made by Dmitrey
+Patched for numpy 2.x compatibility
 """
+
+# Try to use numpy 2.x compatible implementation
+try:
+    from .DerApproximator_numpy2x import get_d1 as get_d1_numpy2x, check_d1 as check_d1_numpy2x
+    NUMPY2X_AVAILABLE = True
+except ImportError:
+    NUMPY2X_AVAILABLE = False
+    try:
+        # Try direct import without relative import
+        from DerApproximator_numpy2x import get_d1 as get_d1_numpy2x, check_d1 as check_d1_numpy2x
+        NUMPY2X_AVAILABLE = True
+    except ImportError:
+        pass
 
 try:
     import numpypy as numpy
@@ -74,7 +88,7 @@ except ImportError:
     from numpy import concatenate
     hstack = lambda arg: concatenate(arg, 1)
 
-class DerApproximatorException:
+class DerApproximatorException(Exception):
     def __init__(self,  msg):
         self.msg = msg
     def __str__(self):
@@ -83,16 +97,28 @@ class DerApproximatorException:
 def get_d1(fun, vars, diffInt=1.5e-8, pointVal = None, args=(), stencil = 3, varForDifferentiation = None, exactShape = False):
     """
     Usage: get_d1(fun, x, diffInt=1.5e-8, pointVal = None, args=(), stencil = 3, varForDifferentiation = None, exactShape = False)
-    fun: R^n -> R^m, x: Python list (not tuple!) or numpy array from R^n: function and point where derivatives should be obtained 
+    fun: R^n -> R^m, x: Python list (not tuple!) or numpy array from R^n: function and point where derivatives should be obtained
     diffInt - step for stencil
     pointVal - fun(x) if known (it is used from OpenOpt and FuncDesigner)
-    args - additional args for fun, if not equalk to () then fun(x, *args) will be involved 
+    args - additional args for fun, if not equalk to () then fun(x, *args) will be involved
     stencil = 1: (f(x+diffInt) - f(x)) / diffInt
     stencil = 2: (f(x+diffInt) - f(x-diffInt)) / (2*diffInt)
     stencil = 3: (-f(x+2*diffInt) + 8*f(x+diffInt) - 8*f(x-diffInt) + f(x-2*diffInt)) / (12*diffInt)
     varForDifferentiation - the parameter is used from FuncDesigner
     exactShape - set True to forbid possible flattering for 1D arrays
     """
+    # Use numpy 2.x compatible implementation if available and no extra args
+    # Only use for simple cases to avoid complex parameter handling issues
+    if (NUMPY2X_AVAILABLE and len(args) == 0 and varForDifferentiation is None
+        and isinstance(vars, (list, tuple, ndarray)) and not isinstance(vars, dict)):
+        try:
+            # Simple check for basic numeric types
+            if hasattr(diffInt, 'size') and diffInt.size <= 4:  # Avoid complex diffInt arrays
+                result = get_d1_numpy2x(fun, vars, pointVal=pointVal, diffInt=diffInt,
+                                    stencil=stencil, exactShape=exactShape)
+                return result
+        except Exception:
+            pass  # Fall back to original implementation
     assert type(vars) in [tuple,  list,  ndarray, float, dict]
     #assert asarray(diffInt).size == 1,  'vector diffInt are not implemented for oofuns yet'      
     diffInt = atleast_1d(diffInt)
@@ -115,9 +141,19 @@ def get_d1(fun, vars, diffInt=1.5e-8, pointVal = None, args=(), stencil = 3, var
     if pointVal is None:
         v_0 = atleast_1d(fun(*Args))
     else:
-        v_0 = pointVal
-    if v_0.ndim >= 2: 
-        raise DerApproximatorException('Currently DerApproximatorx cannot handle functions with (ndim of output) > 1 , only vectors are allowed')
+        v_0 = atleast_1d(asarray(pointVal))
+
+    # Handle numpy 2.x array behavior - ensure v_0 is properly shaped
+    if hasattr(v_0, 'ndim'):
+        if v_0.ndim >= 2 and v_0.size > 1:
+            # Only raise error if it's actually multi-dimensional with multiple elements
+            raise DerApproximatorException('Currently DerApproximatorx cannot handle functions with (ndim of output) > 1 , only vectors are allowed')
+        elif v_0.ndim >= 2 and v_0.size == 1:
+            # Flatten single-element arrays that have extra dimensions
+            v_0 = v_0.flatten()
+    else:
+        # Handle non-numpy types
+        v_0 = atleast_1d(asarray(v_0))
     M = v_0.size
     r = []
     
@@ -223,22 +259,28 @@ def get_d1(fun, vars, diffInt=1.5e-8, pointVal = None, args=(), stencil = 3, var
 def check_d1(fun, fun_d, vars, func_name='func', diffInt=1.5e-8, pointVal = None, args=(), stencil = 3, maxViolation=0.01, varForCheck = None):
     """
     Usage: check_d1(fun, fun_d, x, func_name='func', diffInt=1.5e-8, pointVal = None, args=(), stencil = 3, maxViolation=0.01, varForCheck = None)
-    fun: R^n -> R^m, x0 from R^n: function and point where derivatives should be obtained 
-    fun_d - user-provided routine for derivatives evaluation to be checked 
+    fun: R^n -> R^m, x0 from R^n: function and point where derivatives should be obtained
+    fun_d - user-provided routine for derivatives evaluation to be checked
     diffInt - step for stencil
     pointVal - fun(x) if known (it is used from OpenOpt and FuncDesigner)
-    args - additional args for fun, if not equalk to () then fun(x, *args) will be involved 
+    args - additional args for fun, if not equalk to () then fun(x, *args) will be involved
     stencil = 1: (f(x+diffInt) - f(x)) / diffInt
     stencil = 2: (f(x+diffInt) - f(x-diffInt)) / (2*diffInt)
     stencil = 3: (-f(x+2*diffInt) + 8*f(x+diffInt) - 8*f(x-diffInt) + f(x-2*diffInt)) / (12*diffInt)
     maxViolation - threshold for reporting of incorrect derivatives
     varForCheck - the parameter is used from FuncDesigner
-    
+
     Note that one of output values RD (relative difference) is defined as
     int(ceil(log10(abs(Diff) / maxViolation + 1e-150)))
     where
-    Diff = 1 - (info_user+1e-8)/(info_numerical + 1e-8) 
+    Diff = 1 - (info_user+1e-8)/(info_numerical + 1e-8)
     """
+    # Use numpy 2.x compatible implementation if available and no extra args
+    if NUMPY2X_AVAILABLE and len(args) == 0 and varForCheck is None:
+        try:
+            return check_d1_numpy2x(fun, fun_d, vars)
+        except Exception:
+            pass  # Fall back to original implementation
     
     from numpy import ceil, log10, argmax
     
