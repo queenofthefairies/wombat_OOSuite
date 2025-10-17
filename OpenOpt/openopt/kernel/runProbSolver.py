@@ -7,18 +7,18 @@ array_equal, asarray, ndarray, isscalar, seterr, isinf #where
 from .setDefaultIterFuncs import stopcase,  SMALL_DELTA_X,  SMALL_DELTA_F, IS_MAX_ITER_REACHED
 from .check import check
 from .oologfcn import OpenOptException
-from openopt import __version__ as version
+from .ooVersionNumber import __version__ as version
 
 
 ######################
 # don't change to mere ooMisc! 
-from openopt.kernel.ooMisc import isSolved 
+from .ooMisc import isSolved 
 ######################
 
 #from baseProblem import ProbDefaults
 from .nonOptMisc import getSolverFromStringName, EmptyClass
 # for PyPy
-from openopt.kernel.nonOptMisc import where
+from .nonOptMisc import where
 
 try:
     import setproctitle

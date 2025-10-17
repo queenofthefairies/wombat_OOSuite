@@ -1,7 +1,7 @@
 from .baseProblem import NonLinProblem
 from numpy import inf
 
-from openopt.kernel.setDefaultIterFuncs import SMALL_DELTA_X,  SMALL_DELTA_F
+from .setDefaultIterFuncs import SMALL_DELTA_X,  SMALL_DELTA_F
 class MOP(NonLinProblem):
     _optionalData = ['lb', 'ub', 'A', 'Aeq', 'b', 'beq', 'c', 'h']
     showGoal = True

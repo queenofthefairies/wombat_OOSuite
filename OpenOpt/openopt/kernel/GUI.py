@@ -16,7 +16,7 @@ else:
 
 
 from threading import Thread
-from openopt import __version__ as ooversion
+from .ooVersionNumber import __version__ as ooversion
 from .setDefaultIterFuncs import BUTTON_ENOUGH_HAS_BEEN_PRESSED, USER_DEMAND_EXIT
 from .ooMisc import killThread
 from .runProbSolver import finalShow

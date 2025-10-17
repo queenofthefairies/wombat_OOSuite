@@ -1,33 +1,33 @@
 
 
-from .kernel.LP import LP as CLP
-from .kernel.LCP import LCP as CLCP
-from .kernel.EIG import EIG as CEIG
-from .kernel.SDP import SDP as CSDP
-from .kernel.QP import QP as CQP
-from .kernel.MILP import MILP as CMILP
-from .kernel.STAB import STAB as CSTAB
-from .kernel.MCP import MCP as CMCP
-from .kernel.DSP import DSP as CDSP
-from .kernel.TSP import TSP as CTSP
-from .kernel.KSP import KSP as CKSP
-from .kernel.BPP import BPP as CBPP
-from .kernel.NSP import NSP as CNSP
-from .kernel.NLP import NLP as CNLP
-from .kernel.MOP import MOP as CMOP
-from .kernel.MINLP import MINLP as CMINLP
-from .kernel.NLSP import NLSP as CNLSP
-from .kernel.NLLSP import NLLSP as CNLLSP
-from .kernel.GLP import GLP as CGLP
-from .kernel.SLE import SLE as CSLE
-from .kernel.LLSP import LLSP as CLLSP
-from .kernel.MMP import MMP as CMMP
-from .kernel.LLAVP import LLAVP as CLLAVP
-from .kernel.LUNP import LUNP as CLUNP
-from .kernel.SOCP import SOCP as CSOCP
-from .kernel.DFP import DFP as CDFP
-from .kernel.IP import IP as CIP
-from .kernel.ODE import ODE as CODE
+from kernel.LP import LP as CLP
+from kernel.LCP import LCP as CLCP
+from kernel.EIG import EIG as CEIG
+from kernel.SDP import SDP as CSDP
+from kernel.QP import QP as CQP
+from kernel.MILP import MILP as CMILP
+from kernel.STAB import STAB as CSTAB
+from kernel.MCP import MCP as CMCP
+from kernel.DSP import DSP as CDSP
+from kernel.TSP import TSP as CTSP
+from kernel.KSP import KSP as CKSP
+from kernel.BPP import BPP as CBPP
+from kernel.NSP import NSP as CNSP
+from kernel.NLP import NLP as CNLP
+from kernel.MOP import MOP as CMOP
+from kernel.MINLP import MINLP as CMINLP
+from kernel.NLSP import NLSP as CNLSP
+from kernel.NLLSP import NLLSP as CNLLSP
+from kernel.GLP import GLP as CGLP
+from kernel.SLE import SLE as CSLE
+from kernel.LLSP import LLSP as CLLSP
+from kernel.MMP import MMP as CMMP
+from kernel.LLAVP import LLAVP as CLLAVP
+from kernel.LUNP import LUNP as CLUNP
+from kernel.SOCP import SOCP as CSOCP
+from kernel.DFP import DFP as CDFP
+from kernel.IP import IP as CIP
+from kernel.ODE import ODE as CODE
 
 
 def MILP(*args, **kwargs):

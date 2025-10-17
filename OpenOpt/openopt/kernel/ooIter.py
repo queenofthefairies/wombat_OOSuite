@@ -5,7 +5,7 @@ from numpy import isscalar,  array_equal
 
 ######################
 # don't change to mere ooMisc! 
-from openopt.kernel.ooMisc import isSolved 
+from .ooMisc import isSolved 
 ######################
 
 from .setDefaultIterFuncs import USER_DEMAND_STOP, IS_NAN_IN_X, SMALL_DELTA_X, IS_MAX_ITER_REACHED, \

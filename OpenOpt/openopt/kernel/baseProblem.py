@@ -10,7 +10,7 @@ from .residuals import residuals
 from .ooIter import ooIter
 
 #from Point import Point currently lead to bug
-from openopt.kernel.Point import Point
+from .Point import Point
 
 from .iterPrint import ooTextOutput
 from .ooMisc import setNonLinFuncsNumber, assignScript, norm

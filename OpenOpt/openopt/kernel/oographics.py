@@ -1,6 +1,6 @@
 import numpy as np
 from numpy import hstack, ravel, isnan, log10, array,  isfinite
-from ..ooVersionNumber import __version__ as ooversion
+from .ooVersionNumber import __version__ as ooversion
 ooversion = str(ooversion)
 
 
