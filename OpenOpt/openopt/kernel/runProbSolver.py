@@ -70,6 +70,7 @@ def runProbSolver(p_, solver_str_or_instance=None, *args, **kwargs):
         if solver_str_or_instance is None:
             p.err('you should provide name of solver')
         elif type(solver_str_or_instance) is str:
+            print('solver is: ' + solver_str_or_instance)
             p.solver = getSolverFromStringName(p, solver_str_or_instance)
         else: # solver_str_or_instance is oosolver
             if not solver_str_or_instance.isInstalled:

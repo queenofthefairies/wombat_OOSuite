@@ -123,8 +123,10 @@ for root, dirs, files in os.walk(''.join([elem + os.sep for elem in FILE.split(o
     if '.svn' in rd or '__pycache__' in rd: continue
     rd = rd[rd.index('solvers')+1:]
     for file in files:
+        print(file)
         if file.endswith('_oo.py'):
             solverPaths[file[:-6]] = ''.join(rd+['.',file[:-3]])
+            print(solverPaths[file[:-6]])
 
 
 def getSolverFromStringName(p, solver_str):
@@ -139,7 +141,7 @@ def getSolverFromStringName(p, solver_str):
         try:
             solverClass = solver_import(solverPaths[solver_str], solver_str)
         except ImportError:
-            p.err('incorrect solver is called, maybe the solver "' + solver_str +'" require its installation, check http://www.openopt.org/%s or try p._solve() for more details' % p.probType)
+            p.err('incorrect solver is called, maybe the solver "' + solver_str +'" require its installation, check http://www.openopt.org/{0} or try p._solve() for more details'.format(p.probType))
     r = solverClass()        
     if not hasattr(r, 'fieldsForProbInstance'): r.fieldsForProbInstance = {}
     return r
